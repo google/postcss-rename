@@ -1,3 +1,8 @@
+## 0.8.3
+
+* Class and ID renaming now also renames selectors in the parameters of `@scope`
+  rules, such as `@scope (.card) to (.content)`.
+
 ## 0.8.2
 
 * Variable renaming now also renames variables in `@container` queries, such as
