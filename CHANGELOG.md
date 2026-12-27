@@ -1,3 +1,10 @@
+## 0.8.3
+
+* Variable renaming now also renames dashed identifiers where they're defined by
+  `@color-profile`, `@counter-style`, `@font-palette-values`, `@function`,
+  `@keyframes`, and `@position-try`, to match the uses that were already
+  renamed.
+
 ## 0.8.2
 
 * Variable renaming now also renames variables in `@container` queries, such as

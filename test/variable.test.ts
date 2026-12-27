@@ -1269,3 +1269,52 @@ describe('with strategy "minimal"', () => {
     });
   });
 });
+
+describe('with at-rules that define dashed identifiers', () => {
+  for (const [name, input, expected] of [
+    [
+      '@color-profile',
+      '@color-profile --x {} a {color: color(--x 1 0 0)}',
+      '@color-profile --x_ {} a {color: color(--x_ 1 0 0)}',
+    ],
+    [
+      '@counter-style',
+      '@counter-style --x {} a {list-style: --x}',
+      '@counter-style --x_ {} a {list-style: --x_}',
+    ],
+    [
+      '@font-palette-values',
+      '@font-palette-values --x {} a {font-palette: --x}',
+      '@font-palette-values --x_ {} a {font-palette: --x_}',
+    ],
+    [
+      '@function',
+      '@function --x(--y <length>: 1px) returns <length> {result: calc(var(--y) * 2)} a {width: --x(2px)}',
+      '@function --x_(--y_ <length>: 1px) returns <length> {result: calc(var(--y_) * 2)} a {width: --x_(2px)}',
+    ],
+    [
+      '@keyframes',
+      '@keyframes --x {to {--y: 1}} a {animation: --x 1s}',
+      '@keyframes --x_ {to {--y_: 1}} a {animation: --x_ 1s}',
+    ],
+    [
+      '@-webkit-keyframes',
+      '@-webkit-keyframes --x {} a {-webkit-animation: --x 1s}',
+      '@-webkit-keyframes --x_ {} a {-webkit-animation: --x_ 1s}',
+    ],
+    [
+      '@position-try',
+      '@position-try --x {} a {position-try-fallbacks: --x, flip-block}',
+      '@position-try --x_ {} a {position-try-fallbacks: --x_, flip-block}',
+    ],
+  ]) {
+    it(`renames ${name} along with its uses`, () => {
+      assertPostcss(run(input, {strategy: 'debug'}), expected);
+    });
+  }
+
+  it("doesn't rename identifiers that aren't dashed", () => {
+    const input = '@keyframes spin {} a {animation: spin 1s}';
+    assertPostcss(run(input, {strategy: 'debug'}), input);
+  });
+});
