@@ -132,7 +132,7 @@ function plugin({
         atRuleNode.params = renameVariable(atRuleNode.params);
       }
 
-      function renameAtRuleContainer(atRuleNode: AtRule): void {
+      function renameAtRuleParams(atRuleNode: AtRule): void {
         if (alreadyProcessedAtRules.has(atRuleNode)) {
           return;
         }
@@ -144,8 +144,18 @@ function plugin({
 
       return {
         AtRule: {
-          container: renameAtRuleContainer,
+          container: renameAtRuleParams,
           property: renameAtRuleProperty,
+          // These define dashed identifiers that `renameDeclaration()` renames
+          // where they're used, such as `animation-name: --spin`.
+          'color-profile': renameAtRuleParams,
+          'counter-style': renameAtRuleParams,
+          'font-palette-values': renameAtRuleParams,
+          function: renameAtRuleParams,
+          keyframes: renameAtRuleParams,
+          '-moz-keyframes': renameAtRuleParams,
+          '-webkit-keyframes': renameAtRuleParams,
+          'position-try': renameAtRuleParams,
         },
         Declaration: renameDeclaration,
         OnceExit() {
