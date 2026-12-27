@@ -553,3 +553,40 @@ describe('with a custom strategy', () => {
     assertPostcss(run(KEYFRAMES, {strategy}), KEYFRAMES);
   });
 });
+
+describe('with @scope', () => {
+  const strategy = 'debug';
+
+  it('renames the scope root and limit', () => {
+    assertPostcss(
+      run('@scope (.card) to (.content, #main) {.title {}}', {strategy}),
+      '@scope (.card_) to (.content_, #main) {.title_ {}}',
+    );
+  });
+
+  it('renames IDs with ids: true', () => {
+    assertPostcss(
+      run('@scope (#main) {.title {}}', {strategy, ids: true}),
+      '@scope (#main_) {.title_ {}}',
+    );
+  });
+
+  it('renames complex selectors', () => {
+    assertPostcss(
+      run('@scope (.a:not(.b, [title=")"])) to (:scope > .c) {}', {strategy}),
+      '@scope (.a_:not(.b_, [title=")"])) to (:scope > .c_) {}',
+    );
+  });
+
+  it('leaves a scope with no parameters alone', () => {
+    assertPostcss(run('@scope {.title {}}', {strategy}), '@scope {.title_ {}}');
+  });
+
+  it('includes scope selectors in the output map', () => {
+    assertMapEquals(
+      '@scope (.card) to (.content) {.title {}}',
+      {card: 'card_', content: 'content_', title: 'title_'},
+      {strategy},
+    );
+  });
+});

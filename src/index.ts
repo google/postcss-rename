@@ -18,6 +18,7 @@
 import selectorParser from 'postcss-selector-parser';
 
 import postcss from 'postcss';
+import valueParser from 'postcss-value-parser';
 import {type ClassRenamingOptions} from './options';
 import {type SkipPredicate, createSkipPredicate} from './skip';
 import {type RenamingFunction, createStrategy} from './strategy';
@@ -81,7 +82,27 @@ function plugin({
 
       const alreadySeenNodes = new Set<postcss.AnyNode>();
 
+      /** Renames the selectors in `@scope (<start>) to (<end>)`. */
+      function renameScopeParams(params: string): string {
+        return valueParser(params)
+          .nodes.map(node => {
+            const text = valueParser.stringify(node);
+            return node.type === 'function' && node.value === ''
+              ? `(${selectorProcessor.processSync(text.slice(1, -1))})`
+              : text;
+          })
+          .join('');
+      }
+
       return {
+        AtRule: {
+          scope(atRuleNode: postcss.AtRule) {
+            if (alreadySeenNodes.has(atRuleNode)) return;
+
+            alreadySeenNodes.add(atRuleNode);
+            atRuleNode.params = renameScopeParams(atRuleNode.params);
+          },
+        },
         Rule(ruleNode: postcss.Rule) {
           // Cast `parent` to `postcss.AnyNode` for stricter `type` checking.
           // Otherwise, `parent` is typed as `postcss.ContainerWithChildren`
